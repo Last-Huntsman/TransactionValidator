@@ -1,11 +1,7 @@
-# --- Builder Stage ---
-# Используем образ bookworm, так как он более свежий и стабильный
 FROM python:3.11-slim-bookworm as builder
 
-# Устанавливаем C-компилятор и другие инструменты для сборки (это уже сработало у вас)
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential && rm -rf /var/lib/apt/lists/*
 
-# Устанавливаем uv
 RUN pip install uv
 
 WORKDIR /app

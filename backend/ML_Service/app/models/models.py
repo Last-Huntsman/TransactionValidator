@@ -17,7 +17,7 @@ class Transaction(BaseModel):
     device_used: str = Field(..., description="Device used for transaction")
     is_fraud: Optional[bool] = Field(None, description="Fraud flag (for training data)")
     fraud_type: Optional[str] = Field(None, description="Type of fraud detected")
-    time_since_last_transaction: float = Field(..., ge=0, description="Time since last transaction in seconds")
+    time_since_last_transaction: Optional[float] = Field(..., ge=0, description="Time since last transaction in seconds")
     spending_deviation_score: float = Field(..., description="Spending deviation score")
     velocity_score: float = Field(..., description="Transaction velocity score")
     geo_anomaly_score: float = Field(..., description="Geographic anomaly score")
