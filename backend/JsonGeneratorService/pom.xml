@@ -9,7 +9,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>ru.zyuzyukov</groupId>
-    <artifactId>JsonGeneratorService</artifactId>
+    <artifactId>json_generator_service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>JsonGeneratorService</name>
     <description>JsonGeneratorService</description>

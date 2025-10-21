@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>ru.zyuzyukov</groupId>
-	<artifactId>Ingestion_Service</artifactId>
+	<artifactId>ingestion_service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>Ingestion_Service</name>
 	<description>Ingestion_Service</description>
