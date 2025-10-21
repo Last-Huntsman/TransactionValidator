@@ -15,7 +15,7 @@ public class TransactionSender {
 
     private final RestTemplate restTemplate;
 
-    private final String TARGET_URL = "http://localhost:8080/api/injection-service"; // поменяй на свой URL
+    private final String TARGET_URL = "http://localhost:8080/api/ingestion-service"; // поменяй на свой URL
 
     public void send(TransactionDto transaction) {
         HttpHeaders headers = new HttpHeaders();
