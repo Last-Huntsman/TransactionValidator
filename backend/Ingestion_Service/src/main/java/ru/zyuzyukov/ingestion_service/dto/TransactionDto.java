@@ -1,5 +1,6 @@
 package ru.zyuzyukov.ingestion_service.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 
@@ -7,86 +8,73 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-/**
- * DTO для представления транзакции, соответствующей структуре generate_transaction().
- * Используется для получения JSON-запросов и их валидации перед отправкой в Kafka.
- */
 @Data
 public class TransactionDto {
 
-    /** Уникальный идентификатор транзакции */
     @NotNull
+    @JsonProperty("transaction_id")
     private UUID transactionId;
 
-    /** Временная метка (UTC, формат ISO-8601) */
     @NotNull
     private OffsetDateTime timestamp;
 
-    /** Счёт отправителя */
     @NotBlank
+    @JsonProperty("sender_account")
     private String senderAccount;
 
-    /** Счёт получателя */
     @NotBlank
+    @JsonProperty("receiver_account")
     private String receiverAccount;
 
-    /** Сумма транзакции */
     @NotNull
-    @DecimalMin(value = "0.01", message = "Amount must be greater than 0")
+    @DecimalMin("0.01")
     private BigDecimal amount;
 
-    /** Тип транзакции: payment, transfer, deposit, withdrawal */
     @NotBlank
+    @JsonProperty("transaction_type")
     private String transactionType;
 
-    /** Категория торговца: grocery, retail, travel и т.д. */
     @NotBlank
+    @JsonProperty("merchant_category")
     private String merchantCategory;
 
-    /** Локация: город проведения транзакции */
     @NotBlank
     private String location;
 
-    /** Используемое устройство: atm, mobile, pos, web */
     @NotBlank
+    @JsonProperty("device_used")
     private String deviceUsed;
 
-    /** Канал оплаты: ACH, UPI, card, wire_transfer */
     @NotBlank
+    @JsonProperty("payment_channel")
     private String paymentChannel;
 
-    /** Время с последней транзакции в секундах */
-    @NotNull
-    @Positive
-    private Double timeSinceLastTransaction;
+    @JsonProperty("time_since_last_transaction")
+    private Double timeSinceLastTransaction; // может быть null
 
-    /** Отклонение трат от привычного поведения (0.0–1.0) */
     @NotNull
     @DecimalMin("0.0")
     @DecimalMax("1.0")
+    @JsonProperty("spending_deviation_score")
     private Double spendingDeviationScore;
 
-    /** Оценка скорости проведения транзакций (0.0–1.0) */
     @NotNull
     @DecimalMin("0.0")
     @DecimalMax("1.0")
+    @JsonProperty("velocity_score")
     private Double velocityScore;
 
-    /** Геоаномалия (0.0–1.0) */
     @NotNull
     @DecimalMin("0.0")
     @DecimalMax("1.0")
+    @JsonProperty("geo_anomaly_score")
     private Double geoAnomalyScore;
 
-    /** IP-адрес устройства */
     @NotBlank
-    @Pattern(
-            regexp = "^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}$",
-            message = "Invalid IP address format"
-    )
+    @JsonProperty("ip_address")
     private String ipAddress;
 
-    /** Уникальный хэш устройства */
     @NotBlank
+    @JsonProperty("device_hash")
     private String deviceHash;
 }
