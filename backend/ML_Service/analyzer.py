@@ -81,7 +81,6 @@ std = pd.Series([2.18968091e+00, 3.24009760e+03, 1.00080698e+00, 5.76684244e+00,
        'fraud_type_card_not_present', 'fraud_type_nan'],)
 
 def cook_inference(raw: pd.DataFrame, replace_nan, categorial_conversion_stat, mean, std, target=False) -> pd.DataFrame:
-    """Sorry for the mess..."""
     # CARDINAL NUMBERS
     # drop columns with high cardinal number | useless values for classification
     to_drop = ["transaction_id", "timestamp", "sender_account", "receiver_account", "ip_address", "device_hash"]
@@ -154,5 +153,5 @@ def cook_inference(raw: pd.DataFrame, replace_nan, categorial_conversion_stat, m
     # Normalize data so we can select most important features
     raw[columns] = (raw[columns] - mean) / std
 
-    return raw
-    # return np.array(raw)
+    # return raw
+    return np.array(raw[columns])
