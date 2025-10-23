@@ -9,6 +9,7 @@ import ru.zyuzyukov.rules_engine_service.model.Rule;
 import ru.zyuzyukov.rules_engine_service.repository.RuleRepository;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/rules-engine-service")
@@ -29,7 +30,7 @@ public class RulesController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Rule> update(@PathVariable Long id, @Valid @RequestBody RuleDto dto) {
+    public ResponseEntity<Rule> update(@PathVariable UUID id, @Valid @RequestBody RuleDto dto) {
         return repository.findById(id)
                 .map(rule -> {
                     rule.setName(dto.getName());
@@ -48,14 +49,14 @@ public class RulesController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Rule> getById(@PathVariable Long id) {
+    public ResponseEntity<Rule> getById(@PathVariable UUID id) {
         return repository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
         if (repository.existsById(id)) {
             repository.deleteById(id);
             return ResponseEntity.noContent().build();
