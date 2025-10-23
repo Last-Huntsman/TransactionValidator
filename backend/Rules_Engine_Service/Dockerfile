@@ -26,9 +26,9 @@ WORKDIR /app
 RUN apk add --no-cache netcat-openbsd
 
 # Копируем только готовый jar из предыдущего этапа
-COPY --from=builder /app/target/ingestion_service-0.0.1-SNAPSHOT.jar ./app.jar
+COPY --from=builder /app/target/rules_engine_service-0.0.1-SNAPSHOT.jar ./app.jar
 
-EXPOSE 8080
+EXPOSE 8083
 
 # Запуск приложения
 CMD ["java", "-jar", "app.jar"]
