@@ -1,0 +1,94 @@
+package ru.zyuzyukov.ingestion_service.service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.expression.Expression;
+import org.springframework.expression.ExpressionParser;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
+import org.springframework.expression.spel.support.StandardEvaluationContext;
+import org.springframework.stereotype.Service;
+import ru.zyuzyukov.ingestion_service.dto.ResponseDto;
+import ru.zyuzyukov.ingestion_service.dto.TransactionDto;
+import ru.zyuzyukov.ingestion_service.kafka.KafkaProducer;
+import ru.zyuzyukov.ingestion_service.model.Rule;
+import ru.zyuzyukov.ingestion_service.repository.RuleRepository;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class RulesEngineService {
+
+    private final RuleRepository ruleRepository;
+    private final ExpressionParser parser = new SpelExpressionParser();
+    private final ObjectMapper objectMapper;
+    private final KafkaProducer kafkaProducer;
+
+    /**
+     * Преобразует JSON из Kafka в TransactionDto
+     */
+    private TransactionDto parseTransactionDto(String json) {
+        try {
+            return objectMapper.readValue(json, TransactionDto.class);
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException("Bad transaction JSON", e);
+        }
+    }
+
+    /**
+     * Преобразует объект ResponseDto в JSON для отправки обратно в Kafka
+     */
+    private String toJson(ResponseDto response) {
+        try {
+            return objectMapper.writeValueAsString(response);
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException("Bad response JSON", e);
+        }
+    }
+
+    /**
+     * Основной метод — проверяет транзакцию по всем активным правилам и отсылает результат
+     */
+    public void evaluate(String json) {
+        TransactionDto transaction = parseTransactionDto(json);
+        List<Rule> rules = ruleRepository.findByActiveTrue();
+        List<String> triggeredRules = new ArrayList<>();
+
+        for (Rule rule : rules) {
+            try {
+                StandardEvaluationContext context = new StandardEvaluationContext(transaction);
+                Expression exp = parser.parseExpression(rule.getExpression());
+                Boolean result = exp.getValue(context, Boolean.class);
+
+                log.info("Rule [{}]: result={}", rule.getName(), result);
+
+                if (Boolean.TRUE.equals(result)) {
+                    triggeredRules.add(rule.getName() + ": " + rule.getExpression());
+                }
+            } catch (Exception e) {
+                log.error("Ошибка при выполнении правила [{}]: {}", rule.getName(), e.getMessage());
+            }
+        }
+
+        ResponseDto response = new ResponseDto();
+        response.setId(transaction.getTransactionId());
+        response.setNameService("Rules_Engine");
+        response.setSuccess(triggeredRules.isEmpty());
+        response.setDescription(triggeredRules.isEmpty()
+                ? "All rules passed"
+                : triggeredRules.stream().collect(Collectors.joining("\n")));
+
+        try {
+            String responseJson = toJson(response);
+            kafkaProducer.send(responseJson);
+
+        } catch (Exception e) {
+            log.error("Ошибка при отправке результата в Kafka: {}", e.getMessage());
+        }
+    }
+}
