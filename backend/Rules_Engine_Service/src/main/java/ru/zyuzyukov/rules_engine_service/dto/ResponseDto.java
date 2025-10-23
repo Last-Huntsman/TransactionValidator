@@ -1,4 +1,4 @@
-package ru.zyuzyukov.ingestion_service.dto;
+package ru.zyuzyukov.rules_engine_service.dto;
 
 import lombok.Data;
 

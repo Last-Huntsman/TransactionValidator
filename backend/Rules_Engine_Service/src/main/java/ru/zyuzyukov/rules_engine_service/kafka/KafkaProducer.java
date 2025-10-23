@@ -1,4 +1,4 @@
-package ru.zyuzyukov.ingestion_service.kafka;
+package ru.zyuzyukov.rules_engine_service.kafka;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,10 +1,10 @@
-package ru.zyuzyukov.ingestion_service.kafka;
+package ru.zyuzyukov.rules_engine_service.kafka;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import ru.zyuzyukov.ingestion_service.service.RulesEngineService;
+import ru.zyuzyukov.rules_engine_service.service.RulesEngineService;
 
 @Component
 @Slf4j

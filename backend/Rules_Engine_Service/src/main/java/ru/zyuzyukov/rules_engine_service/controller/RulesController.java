@@ -1,12 +1,12 @@
-package ru.zyuzyukov.ingestion_service.controller;
+package ru.zyuzyukov.rules_engine_service.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.zyuzyukov.ingestion_service.dto.RuleDto;
-import ru.zyuzyukov.ingestion_service.model.Rule;
-import ru.zyuzyukov.ingestion_service.repository.RuleRepository;
+import ru.zyuzyukov.rules_engine_service.dto.RuleDto;
+import ru.zyuzyukov.rules_engine_service.model.Rule;
+import ru.zyuzyukov.rules_engine_service.repository.RuleRepository;
 
 import java.util.List;
 

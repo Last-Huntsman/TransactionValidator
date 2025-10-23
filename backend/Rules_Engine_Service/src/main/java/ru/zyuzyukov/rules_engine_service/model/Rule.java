@@ -1,8 +1,7 @@
-package ru.zyuzyukov.ingestion_service.model;
+package ru.zyuzyukov.rules_engine_service.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import ru.zyuzyukov.ingestion_service.model.RuleType;
 
 import java.util.UUID;
 
@@ -11,7 +10,7 @@ import java.util.UUID;
 @Data
 public class Rule {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     private UUID id;
 
     private String name;

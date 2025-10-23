@@ -1,8 +1,8 @@
-package ru.zyuzyukov.ingestion_service.dto;
+package ru.zyuzyukov.rules_engine_service.dto;
 
 
 import lombok.Data;
-import ru.zyuzyukov.ingestion_service.model.RuleType;
+import ru.zyuzyukov.rules_engine_service.model.RuleType;
 
 import java.util.UUID;
 

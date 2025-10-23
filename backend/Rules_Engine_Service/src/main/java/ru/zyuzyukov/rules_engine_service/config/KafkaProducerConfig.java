@@ -1,4 +1,4 @@
-package ru.zyuzyukov.ingestion_service.kafka;
+package ru.zyuzyukov.rules_engine_service.config;
 
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -16,7 +16,7 @@ import java.util.Map;
 @Configuration
 public class KafkaProducerConfig {
 
-    @Value("${spring.kafka.producer.bootstrap-servers}")
+    @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapAddress;
 
     @Value("${spring.kafka.producer.topic-name}")

@@ -1,4 +1,4 @@
-package ru.zyuzyukov.ingestion_service.service;
+package ru.zyuzyukov.rules_engine_service.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,11 +9,11 @@ import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Service;
-import ru.zyuzyukov.ingestion_service.dto.ResponseDto;
-import ru.zyuzyukov.ingestion_service.dto.TransactionDto;
-import ru.zyuzyukov.ingestion_service.kafka.KafkaProducer;
-import ru.zyuzyukov.ingestion_service.model.Rule;
-import ru.zyuzyukov.ingestion_service.repository.RuleRepository;
+import ru.zyuzyukov.rules_engine_service.dto.ResponseDto;
+import ru.zyuzyukov.rules_engine_service.dto.TransactionDto;
+import ru.zyuzyukov.rules_engine_service.kafka.KafkaProducer;
+import ru.zyuzyukov.rules_engine_service.model.Rule;
+import ru.zyuzyukov.rules_engine_service.repository.RuleRepository;
 
 import java.util.ArrayList;
 import java.util.List;
