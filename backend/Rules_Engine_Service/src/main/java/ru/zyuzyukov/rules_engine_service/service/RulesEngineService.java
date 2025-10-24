@@ -23,6 +23,15 @@ import java.util.stream.Collectors;
 @Slf4j
 @RequiredArgsConstructor
 public class RulesEngineService {
+//    @PostConstruct
+//    public void testRule() {
+//        TransactionDto t = new TransactionDto();
+//        t.setAmount(2000.0);
+//        StandardEvaluationContext ctx = new StandardEvaluationContext(t);
+//        ExpressionParser parser = new SpelExpressionParser();
+//        Boolean result = parser.parseExpression("amount > 1000").getValue(ctx, Boolean.class);
+//        log.info("Test SpEL result: {}", result);
+//    }
 
     private final RuleRepository ruleRepository;
     private final ExpressionParser parser = new SpelExpressionParser();
@@ -58,7 +67,7 @@ public class RulesEngineService {
         TransactionDto transaction = parseTransactionDto(json);
         List<Rule> rules = ruleRepository.findByActiveTrue();
         List<String> triggeredRules = new ArrayList<>();
-
+        log.info(rules.toString());
         for (Rule rule : rules) {
             try {
                 StandardEvaluationContext context = new StandardEvaluationContext(transaction);

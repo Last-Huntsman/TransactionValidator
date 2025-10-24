@@ -1,5 +1,9 @@
+version: '3.9'
 
 services:
+  # ===============================
+  # 🦓 Zookeeper
+  # ===============================
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.0
     container_name: zookeeper
@@ -9,6 +13,9 @@ services:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
 
+  # ===============================
+  # 🦜 Kafka
+  # ===============================
   kafka:
     image: confluentinc/cp-kafka:7.5.0
     container_name: kafka
@@ -32,6 +39,60 @@ services:
       timeout: 5s
       retries: 15
 
+  # ===============================
+  # 🐘 PostgreSQL
+  # ===============================
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    restart: unless-stopped
+    networks:
+      - services-net
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: Rule
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d Rule"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ===============================
+  # 🚀 Rules Engine Service
+  # ===============================
+  rules-engine-service:
+    build:
+      context: ./rules_engine_service
+    container_name: rules-engine-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - services-net
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/Rule
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 1234
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "nc", "-z", "localhost", "8083" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ===============================
+  # 🌐 Ingestion Service
+  # ===============================
   ingestion-service:
     build:
       context: ./ingestion_service
@@ -50,7 +111,9 @@ services:
       timeout: 5s
       retries: 10
 
-
+  # ===============================
+  # 🧱 Generator Service
+  # ===============================
   generator-service:
     build:
       context: ./jsongeneratorservice
@@ -64,6 +127,9 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  # ===============================
+  # 🤖 Fraud Detection Service
+  # ===============================
   fraud-detection-service:
     build:
       context: ./ml_service
@@ -83,7 +149,11 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+# ===============================
+# 🧱 Volumes и сеть
+# ===============================
 volumes:
+  postgres_data:
   prometheus_data:
 
 networks:

@@ -28,7 +28,7 @@ public class TransactionDto {
 
     @NotNull
     @DecimalMin("0.01")
-    private BigDecimal amount;
+    private Double amount;
 
     @NotBlank
     @JsonProperty("transaction_type")
