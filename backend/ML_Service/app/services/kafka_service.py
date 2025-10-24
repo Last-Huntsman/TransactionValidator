@@ -6,7 +6,7 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 
 
 from app.config.settings import settings
-from app.models.models import ProcessedTransaction
+from app.models.models import TransactionPrediction
 from app.interfaces.interfaces import MessageBrokerInterface
 
 logger = structlog.get_logger()
@@ -55,9 +55,10 @@ class KafkaProducerService(MessageBrokerInterface):
             logger.error("message_send_error_attempt", topic=topic, error=str(e))
             raise
     
-    async def send_processed_transaction(self, transaction: ProcessedTransaction) -> None:
+    async def send_processed_transaction(self, prediction: TransactionPrediction) -> None:
         """Send processed transaction to output topic."""
-        message = transaction.model_dump(mode='json')
+        message = prediction.model_dump(mode='json')
+        logger.info("Json для отправки", message=message)
         await self.send_message(settings.kafka_output_topic, message)
 
 

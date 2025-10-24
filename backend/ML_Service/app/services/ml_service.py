@@ -47,8 +47,6 @@ class FraudDetectionModel(MLModelInterface):
             self.model = None
 
     def _process_and_predict_sync(self, transactions_df: pd.DataFrame) -> np.ndarray:
-
-        print(f"ДАТА ФРЕЙМ - {transactions_df}")
         
         if 'fraud_type' not in transactions_df.columns:
             transactions_df['fraud_type'] = None
@@ -60,10 +58,6 @@ class FraudDetectionModel(MLModelInterface):
             mean=mean,
             std=std
         )
-
-        pd.set_option('display.max_columns', None) 
-
-        print(f"ДАТА ФРЕЙМ после обработки - {processed_df}")
         
         # expected_feature_order = list(mean.index)
         # processed_df = processed_df.reindex(columns=expected_feature_order, fill_value=0.0)

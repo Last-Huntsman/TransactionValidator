@@ -42,6 +42,7 @@ class TransactionPrediction(BaseModel):
     predicted_fraud: bool
     model_version: str
     processing_timestamp: datetime = Field(default_factory=datetime.utcnow)
+    source: str = Field("ml_service", description="Source of the processing result")
 
 
 class ProcessedTransaction(Transaction):
@@ -51,3 +52,4 @@ class ProcessedTransaction(Transaction):
     predicted_fraud: bool = Field(..., description="Binary fraud prediction")
     model_version: str = Field(..., description="ML model version used")
     processing_timestamp: datetime = Field(default_factory=datetime.utcnow, description="Processing timestamp")
+    source: str = Field("ml_service", description="Source of the processing result")

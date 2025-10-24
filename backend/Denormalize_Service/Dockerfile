@@ -1,0 +1,31 @@
+FROM python:3.11-slim-bookworm as builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential && rm -rf /var/lib/apt/lists/*
+
+RUN pip install uv
+
+WORKDIR /app
+
+COPY pyproject.toml .
+
+RUN uv sync --python 3.11
+
+FROM python:3.11-slim-bookworm
+
+RUN groupadd -r appgroup && useradd -r -g appgroup -d /app -s /sbin/nologin appuser
+
+WORKDIR /app
+
+COPY --from=builder --chown=appuser:appgroup /app/.venv /app/.venv
+
+ENV PATH="/app/.venv/bin:$PATH"
+
+COPY --chown=appuser:appgroup ./app /app/app
+
+ENV PYTHONPATH=/app
+
+USER appuser
+
+EXPOSE 8085
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8085"]

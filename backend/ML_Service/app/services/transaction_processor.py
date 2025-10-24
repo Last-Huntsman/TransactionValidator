@@ -57,21 +57,9 @@ class TransactionProcessor:
             return
 
         tasks = []
-        transactions_map = {t.transaction_id: t for t in valid_transactions}
         
         for pred in predictions:
-            original_transaction = transactions_map.get(pred.transaction_id)
-            if not original_transaction:
-                continue
-
-            processed = ProcessedTransaction(
-                **original_transaction.model_dump(),
-                fraud_probability=pred.fraud_probability,
-                predicted_fraud=pred.predicted_fraud,
-                model_version=pred.model_version,
-            )
-            
-            tasks.append(self.kafka_producer.send_processed_transaction(processed))
+            tasks.append(self.kafka_producer.send_processed_transaction(pred))
             
             metrics.increment_transactions_processed()
             if pred.predicted_fraud:
