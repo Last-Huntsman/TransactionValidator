@@ -19,5 +19,7 @@ public class MLServiceResultDto {
 
     @JsonProperty("fraud_probability")
     private double fraudProbability;
+    @JsonProperty("processing_timestamp")
+    private String processingTimestamp;
 
 }

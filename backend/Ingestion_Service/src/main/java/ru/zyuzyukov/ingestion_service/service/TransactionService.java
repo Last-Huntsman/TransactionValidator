@@ -20,10 +20,13 @@ public class TransactionService {
     public void process(TransactionDto dto) {
         try {
             String message = mapper.writeValueAsString(dto);
-            log.info("send message");
+            log.debug("Prepared transaction JSON: {}", message);  // DEBUG — посмотреть payload
+            log.info("Sending transaction to Kafka");  // INFO — событие
             producer.send(message);
         } catch (Exception e) {
+            log.error("Failed to send transaction to Kafka: {}", e.getMessage(), e);  // ERROR
             throw new RuntimeException(e);
         }
     }
+
 }

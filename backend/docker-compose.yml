@@ -23,6 +23,7 @@ services:
       - services-net
     ports:
       - "9092:9092"
+      - "29092:29092"
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
@@ -32,7 +33,7 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_CREATE_TOPICS: "transactions-input:2:1,transactions-output:2:1"
     healthcheck:
-      test: ["CMD", "kafka-topics", "--bootstrap-server", "kafka:9092", "--list"]
+      test: [ "CMD", "kafka-topics", "--bootstrap-server", "kafka:9092", "--list" ]
       interval: 10s
       timeout: 5s
       retries: 15
@@ -55,7 +56,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d Rule"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d Rule" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -78,7 +79,7 @@ services:
     volumes:
       - postgres_savingdb_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d Transaction"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d Transaction" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -106,7 +107,7 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "nc", "-z", "localhost", "8083"]
+      test: [ "CMD", "nc", "-z", "localhost", "8083" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -135,7 +136,7 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "nc", "-z", "localhost", "8084"]
+      test: [ "CMD", "nc", "-z", "localhost", "8084" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -156,7 +157,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "nc", "-z", "localhost", "8080"]
+      test: [ "CMD", "nc", "-z", "localhost", "8080" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -223,7 +224,7 @@ services:
       REDIS_HOST: redis
       ELASTICSEARCH_HOST: elasticsearch
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8085/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:8085/health" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -245,7 +246,7 @@ services:
     volumes:
       - es_data:/usr/share/elasticsearch/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s"]
+      test: [ "CMD", "curl", "-f", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s" ]
       interval: 10s
       timeout: 10s
       retries: 15
@@ -263,25 +264,25 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      test: [ "CMD", "redis-cli", "--raw", "incr", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 10
   
-    prometheus:
-      image: prom/prometheus:latest
-      container_name: prometheus
-      ports:
-        - "9090:9090"
-      networks:
-        - services-net
-      volumes:
-        - ./prometheus.yml:/etc/prometheus/prometheus.yml
-        - prometheus_data:/prometheus
-      command:
-        - '--config.file=/etc/prometheus/prometheus.yml'
-      depends_on:
-        - fraud-detection-service
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - services-net
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    depends_on:
+      - fraud-detection-service
 
 
 # ===============================

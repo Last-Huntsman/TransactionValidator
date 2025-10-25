@@ -73,18 +73,17 @@ public class RulesEngineService {
                 StandardEvaluationContext context = new StandardEvaluationContext(transaction);
                 Expression exp = parser.parseExpression(rule.getExpression());
                 Boolean result = exp.getValue(context, Boolean.class);
-                log.info("-----------------------------------------------------");
-
-                log.info("Rule [{}]: result={}", rule.getName(), result);
-                log.info("-----------------------------------------------------");
-
+                log.debug("Rule [{}] evaluated to {}", rule.getName(), result);  // DEBUG
                 if (Boolean.TRUE.equals(result)) {
                     triggeredRules.add(rule.getName() + ": " + rule.getExpression());
                 }
             } catch (Exception e) {
-                log.error("Ошибка при выполнении правила [{}]: {}", rule.getName(), e.getMessage());
+                log.error("Failed to evaluate rule [{}]: {}", rule.getName(), e.getMessage(), e);  // ERROR
             }
         }
+
+
+
 
         ResponseDto response = new ResponseDto();
         response.setId(transaction.getTransactionId());
@@ -96,10 +95,11 @@ public class RulesEngineService {
 
         try {
             String responseJson = toJson(response);
+            log.info("Sending rules evaluation result to Kafka");  // INFO
+            log.debug("Rules evaluation JSON: {}", responseJson);  // DEBUG
             kafkaProducer.send(responseJson);
-
         } catch (Exception e) {
-            log.error("Ошибка при отправке результата в Kafka: {}", e.getMessage());
+            log.error("Failed to send rules evaluation result to Kafka: {}", e.getMessage(), e);  // ERROR
         }
     }
 }

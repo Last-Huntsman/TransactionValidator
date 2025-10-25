@@ -5,8 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
-
-
 @Component
 @Slf4j
 @RequiredArgsConstructor
@@ -19,14 +17,19 @@ public class Producer {
 
     public void send(String message) throws Exception {
         try {
-            log.info("------------------------");
-            log.info("Ingestion producer send message: {}", message);
+            // DEBUG для payload
+            log.debug("Kafka producer payload: {}", message);
+
+            // INFO для успешной отправки
             kafkaTemplate.send(topicNameOne, message);
             kafkaTemplate.send(topicNameTwo, message);
-            log.info("------------------------");
-        } catch (Exception e) {
-            throw new Exception("Не удалось отправить сообщение в Kafka" + e.getMessage());
-        }
 
+            log.info("Message sent to topics: {} and {}", topicNameOne, topicNameTwo);
+
+        } catch (Exception e) {
+            log.error("Failed to send message to Kafka: {}", e.getMessage(), e);
+            throw new Exception("Не удалось отправить сообщение в Kafka", e);
+        }
     }
 }
+

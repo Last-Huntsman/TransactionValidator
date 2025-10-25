@@ -1,7 +1,7 @@
 package ru.zyuzyukov.jsongeneratorservice.sender;
 
-
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -11,6 +11,7 @@ import ru.zyuzyukov.jsongeneratorservice.dto.TransactionDto;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TransactionSender {
 
     private final RestTemplate restTemplate;
@@ -21,6 +22,8 @@ public class TransactionSender {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<TransactionDto> request = new HttpEntity<>(transaction, headers);
+
+        log.debug("Sending transaction to Ingestion Service: {}", transaction);
 
         restTemplate.postForEntity(TARGET_URL, request, String.class);
     }
