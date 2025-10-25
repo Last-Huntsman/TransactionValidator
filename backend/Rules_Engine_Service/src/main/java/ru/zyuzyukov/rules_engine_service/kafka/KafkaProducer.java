@@ -22,6 +22,9 @@ public class KafkaProducer {
             log.info("Rules producer send message: {}", message);
             kafkaTemplate.send(topicName, message).get();
             log.info("------------------------");
+            log.info("------------------------");
+            log.info("");
+
             return HttpStatus.ACCEPTED;
         } catch (Exception e) {
             throw new Exception("Не удалось отправить сообщение в Kafka" + e.getMessage());
@@ -29,3 +32,4 @@ public class KafkaProducer {
 
     }
 }
+

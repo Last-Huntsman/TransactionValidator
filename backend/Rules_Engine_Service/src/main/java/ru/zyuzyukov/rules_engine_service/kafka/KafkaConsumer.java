@@ -16,7 +16,11 @@ public class KafkaConsumer {
             groupId = "${spring.kafka.consumer.group-id}"
     )
     public void listener(String data) {
+        log.info("");
+        log.info("------------------------------------");
         log.info("Received message: {}", data);
+        log.info("------------------------------------");
+
         service.evaluate(data);
     }
 }
