@@ -5,8 +5,7 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
 
     KAFKA_BOOTSTRAP_SERVERS: str = "kafka:29092"
-    KAFKA_INITIAL_TRANSACTION_TOPIC: str = "transactions-input"
-    KAFKA_RESULTS_TOPIC: str = "transactions-output"
+    KAFKA_TRANSACTION_TOPIC: str = "transactions-output"
     KAFKA_CONSUMER_GROUP_ID: str = "aggregator-consumer-group"
     KAFKA_AUTO_OFFSET_RESET: str = "earliest"
 
