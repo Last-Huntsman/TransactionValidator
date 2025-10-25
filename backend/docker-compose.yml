@@ -38,7 +38,7 @@ services:
       retries: 15
 
   # ===============================
-  # 🐘 PostgreSQL
+  # 🐘 PostgreSQL (для Rules Engine)
   # ===============================
   postgres:
     image: postgres:15-alpine
@@ -56,6 +56,29 @@ services:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d Rule"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ===============================
+  # 🐘 PostgreSQL (для Saving_DB_Service)
+  # ===============================
+  postgres_savingdb:
+    image: postgres:15-alpine
+    container_name: postgres_savingdb
+    restart: unless-stopped
+    networks:
+      - services-net
+    ports:
+      - "5433:5432"  # отдельный порт
+    environment:
+      POSTGRES_DB: Transaction
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    volumes:
+      - postgres_savingdb_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d Transaction"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -83,7 +106,36 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "nc", "-z", "localhost", "8083" ]
+      test: ["CMD", "nc", "-z", "localhost", "8083"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ===============================
+  # 🧱 Saving DB Service
+  # ===============================
+  saving-db-service:
+    build:
+      context: ./saving_db_service
+    container_name: saving-db-service
+    depends_on:
+      postgres_savingdb:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - services-net
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres_savingdb:5432/Transaction
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 1234
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8084"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -104,7 +156,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "nc", "-z", "localhost", "8080" ]
+      test: ["CMD", "nc", "-z", "localhost", "8080"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -147,13 +199,14 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # ===============================
+  # 🧩 Denormalize Service
+  # ===============================
   denormalize-service:
     build:
       context: ./Denormalize_Service
     container_name: denormalize-service
     restart: unless-stopped
-    # env_file:
-    #   - ./Denormalize_Service/.env
     depends_on:
       kafka:
         condition: service_healthy
@@ -175,6 +228,9 @@ services:
       timeout: 5s
       retries: 10
 
+  # ===============================
+  # 🔍 Elasticsearch
+  # ===============================
   elasticsearch:
     image: elasticsearch:9.2.0
     container_name: elasticsearch
@@ -194,6 +250,9 @@ services:
       timeout: 10s
       retries: 15
 
+  # ===============================
+  # 🧠 Redis
+  # ===============================
   redis:
     image: redis:alpine
     container_name: redis
@@ -214,6 +273,7 @@ services:
 # ===============================
 volumes:
   postgres_data:
+  postgres_savingdb_data:
   prometheus_data:
   es_data:
   redis_data:

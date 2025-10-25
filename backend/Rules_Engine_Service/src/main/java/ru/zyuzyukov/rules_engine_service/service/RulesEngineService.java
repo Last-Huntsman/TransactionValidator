@@ -73,8 +73,10 @@ public class RulesEngineService {
                 StandardEvaluationContext context = new StandardEvaluationContext(transaction);
                 Expression exp = parser.parseExpression(rule.getExpression());
                 Boolean result = exp.getValue(context, Boolean.class);
+                log.info("-----------------------------------------------------");
 
                 log.info("Rule [{}]: result={}", rule.getName(), result);
+                log.info("-----------------------------------------------------");
 
                 if (Boolean.TRUE.equals(result)) {
                     triggeredRules.add(rule.getName() + ": " + rule.getExpression());

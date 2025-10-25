@@ -19,8 +19,10 @@ public class KafkaProducerConfig {
     @Value("${spring.kafka.producer.bootstrap-servers}")
     private String bootstrapAddress;
 
-    @Value("${spring.kafka.producer.topic-name}")
-    private String topicName;
+    @Value("${spring.kafka.producer.topic-name-one}")
+    private String topicNameOne;
+    @Value("${spring.kafka.producer.topic-name-two}")
+    private String topicNameTwo;
 
     @Value("${spring.kafka.producer.partition-count}")
     private int partitionCount;
@@ -59,7 +61,12 @@ public class KafkaProducerConfig {
     }
 
     @Bean
-    public NewTopic topic() {
-        return new NewTopic(topicName, partitionCount, replicationFactor);
+    public NewTopic topicOne() {
+        return new NewTopic(topicNameOne, partitionCount, replicationFactor);
+    }
+
+    @Bean
+    public NewTopic topicTwo() {
+        return new NewTopic(topicNameTwo, partitionCount, replicationFactor);
     }
 }

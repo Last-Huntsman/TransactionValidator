@@ -21,8 +21,8 @@ public class Producer {
         try {
             log.info("------------------------");
             log.info("Ingestion producer send message: {}", message);
-            kafkaTemplate.send(topicNameOne, message).get();
-            kafkaTemplate.send(topicNameTwo, message).get();
+            kafkaTemplate.send(topicNameOne, message);
+            kafkaTemplate.send(topicNameTwo, message);
             log.info("------------------------");
         } catch (Exception e) {
             throw new Exception("Не удалось отправить сообщение в Kafka" + e.getMessage());

@@ -9,7 +9,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>ru.zyuzyukov</groupId>
-    <artifactId>Saving_DB_Service</artifactId>
+    <artifactId>saving_db_service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>Saving_DB_Service</name>
     <description>Saving_DB_Service</description>
