@@ -79,4 +79,13 @@ public class TransactionDto {
     @NotBlank
     @JsonProperty("device_hash")
     private String deviceHash;
+    @JsonProperty("is_fraud")
+    private Boolean isFraud;
+
+    @JsonProperty("ml_service_detail")
+    private String mlServiceDetail;
+
+    @JsonProperty("rules_engine_detail")
+    private String rulesEngineDetail;
+
 }
