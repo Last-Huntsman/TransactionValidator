@@ -3,7 +3,6 @@ package ru.zyuzyukov.ingestion_service.kafka;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
@@ -12,17 +11,19 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @RequiredArgsConstructor
 public class Producer {
-    @Value("${spring.kafka.producer.topic-name}")
-    private String topicName;
+    @Value("${spring.kafka.producer.topic-name-one}")
+    private String topicNameOne;
+    @Value("${spring.kafka.producer.topic-name-two}")
+    private String topicNameTwo;
     private final KafkaTemplate<String, String> kafkaTemplate;
 
-    public HttpStatus send(String message) throws Exception {
+    public void send(String message) throws Exception {
         try {
             log.info("------------------------");
             log.info("Ingestion producer send message: {}", message);
-            kafkaTemplate.send(topicName, message).get();
+            kafkaTemplate.send(topicNameOne, message).get();
+            kafkaTemplate.send(topicNameTwo, message).get();
             log.info("------------------------");
-            return HttpStatus.ACCEPTED;
         } catch (Exception e) {
             throw new Exception("Не удалось отправить сообщение в Kafka" + e.getMessage());
         }
