@@ -5,6 +5,6 @@ global:
 scrape_configs:
   - job_name: 'fraud-detection-service'
     static_configs:
-      - targets: ['fraud-detection-service:8000']
+      - targets: ['fraud-detection-service:8082']
     metrics_path: '/metrics'
     scrape_interval: 10s

@@ -208,6 +208,22 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+  
+    prometheus:
+      image: prom/prometheus:latest
+      container_name: prometheus
+      ports:
+        - "9090:9090"
+      networks:
+        - services-net
+      volumes:
+        - ./prometheus.yml:/etc/prometheus/prometheus.yml
+        - prometheus_data:/prometheus
+      command:
+        - '--config.file=/etc/prometheus/prometheus.yml'
+      depends_on:
+        - fraud-detection-service
+
 
 # ===============================
 # 🧱 Volumes и сеть
