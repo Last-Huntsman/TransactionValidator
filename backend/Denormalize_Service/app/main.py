@@ -3,7 +3,8 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 import logging
 
-from app.services.kafka_consumer import consume_messages
+# 1. Изменяем импорт: импортируем КЛАСС, а не функцию
+from app.services.kafka_consumer import KafkaConsumerService
 from app.services.processing import flush_buffer_to_es
 from app.core.config import settings
 
@@ -18,7 +19,10 @@ async def periodic_flush():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    kafka_task = asyncio.create_task(consume_messages())
+    consumer_service = KafkaConsumerService()
+    
+    kafka_task = asyncio.create_task(consumer_service.consume())
+    
     flush_task = asyncio.create_task(periodic_flush())
     yield
     await flush_buffer_to_es()

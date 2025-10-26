@@ -1,6 +1,7 @@
 import json
 import logging
-import asyncio
+from typing import Dict, Any
+
 from aiokafka import AIOKafkaConsumer
 
 from app.core.config import settings
@@ -8,51 +9,66 @@ from app.services.processing import process_incoming_transaction, process_analys
 
 logger = logging.getLogger(__name__)
 
-async def consume_messages():
-    consumer = AIOKafkaConsumer(
-        settings.KAFKA_TRANSACTION_TOPIC,
-        bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
-        group_id=settings.KAFKA_CONSUMER_GROUP_ID,
-        auto_offset_reset=settings.KAFKA_AUTO_OFFSET_RESET,
-        value_deserializer=lambda m: json.loads(m.decode('utf-8'))
-    )
 
-    await consumer.start()
-    logger.info("Kafka consumer запущен. Слушает топик: %s", settings.KAFKA_TRANSACTION_TOPIC)
+class KafkaConsumerService:
+    """
+    Класс-обертка для консьюмера Kafka.
+    Управляет жизненным циклом консьюмера и обрабатывает входящие сообщения.
+    """
 
-    try:
-        async for msg in consumer:
-            logger.debug(f"Получено сообщение из топика {msg.topic}: {msg.value}")
-            message = msg.value
+    def __init__(self):
+        """Инициализирует консьюмер с настройками из конфигурации."""
+        self.consumer = AIOKafkaConsumer(
+            settings.KAFKA_TRANSACTION_TOPIC,
+            bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
+            group_id=settings.KAFKA_CONSUMER_GROUP_ID,
+            auto_offset_reset=settings.KAFKA_AUTO_OFFSET_RESET,
+            value_deserializer=self._deserialize_message,
+        )
 
-            try:
-                # Основное ветвление по наличию nameService
-                if "nameService" in message and message["nameService"]:
-                    logger.debug("Обнаружено поле nameService — пытаемся вызвать process_analysis_result()")
-                    await process_analysis_result(message)
-                else:
-                    logger.debug("Поле nameService отсутствует — вызываем process_incoming_transaction()")
-                    await process_incoming_transaction(message)
+    @staticmethod
+    def _deserialize_message(msg_bytes: bytes) -> Dict[str, Any]:
+        """Безопасно десериализует JSON из байтовой строки."""
+        try:
+            return json.loads(msg_bytes.decode('utf-8'))
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
+            logger.error(f"Ошибка десериализации сообщения: {e}", extra={"raw_message": msg_bytes})
+            return {}
 
-            except Exception as e:
-                # Если произошла ошибка — пробуем альтернативный путь
-                logger.warning(
-                    f"Ошибка при основной обработке ({type(e).__name__}: {e}). "
-                    f"Пробуем альтернативную обработку..."
-                )
+    async def _dispatch_message(self, message: Dict[str, Any]):
+        """
+        Определяет тип сообщения и вызывает соответствующий обработчик.
+        """
+        transaction_id = message.get("transaction_id") or message.get("id", "N/A")
+
+        if "nameService" in message or "source" in message:
+            logger.debug(f"Сообщение-результат (ID: {transaction_id})")
+            await process_analysis_result(message)
+        else:
+            logger.debug(f"Входящая транзакция (ID: {transaction_id})")
+            await process_incoming_transaction(message)
+
+
+    async def consume(self):
+        """Основной цикл прослушивания и обработки сообщений."""
+        await self.consumer.start()
+        logger.info("Kafka consumer запущен. Слушает топик: %s", settings.KAFKA_TRANSACTION_TOPIC)
+        try:
+            async for msg in self.consumer:
+                message = msg.value
+                if not message:
+                    continue
+
+                logger.debug(f"Получено сообщение из топика {msg.topic}: {message}")
+
                 try:
-                    # Пробуем обратную логику
-                    if "nameService" in message and message["nameService"]:
-                        await process_incoming_transaction(message)
-                    else:
-                        await process_analysis_result(message)
-                except Exception as e2:
-                    # Если не получилось и fallback
+                    await self._dispatch_message(message)
+                except Exception as e:
+                    transaction_id = message.get("transaction_id") or message.get("id", "N/A")
                     logger.error(
-                        f"Ошибка и при fallback-обработке ({type(e2).__name__}: {e2}). "
-                        f"Сообщение будет пропущено."
+                        f"Не удалось обработать сообщение (ID: {transaction_id}). Ошибка: {type(e).__name__}: {e}",
+                        exc_info=True
                     )
-                    continue  # пропускаем сообщение
 
-    finally:
-        await consumer.stop()
+        finally:
+            await self.consumer.stop()

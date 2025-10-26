@@ -45,7 +45,8 @@ async def process_incoming_transaction(transaction_data: dict):
         await state_manager.initialize_transaction(transaction)
         logger.info(f"Транзакция {transaction.transaction_id} инициализирована.")
     except (ValidationError, Exception) as e:
-        logger.error(f"Ошибка при инициализации транзакции: {e}", data=transaction_data)
+        log_data = json.dumps(transaction_data, indent=2, default=str)
+        logger.error(f"Ошибка при инициализации транзакции: {e}. Данные: {log_data}")
 
 async def process_analysis_result(result_data: dict):
     """Обрабатывает результат анализа из `transactions-output`."""
@@ -55,9 +56,11 @@ async def process_analysis_result(result_data: dict):
         if full_data:
             await finalize_transaction(full_data)
     except (ValidationError, ValueError) as e:
-        logger.warning(f"Не удалось обработать сообщение: {e}", data=result_data)
+        log_data = json.dumps(result_data, indent=2, default=str)
+        logger.warning(f"Не удалось обработать сообщение: {e}. Данные: {log_data}")
     except Exception as e:
-        logger.error(f"Непредвиденная ошибка при обработке результата: {e}", data=result_data)
+        log_data = json.dumps(result_data, indent=2, default=str)
+        logger.error(f"Непредвиденная ошибка при обработке результата: {e}. Данные: {log_data}")
 
 async def finalize_transaction(full_data: Dict[str, str]):
     """Формирует итоговый документ и добавляет его в буфер для записи."""
@@ -81,7 +84,8 @@ async def finalize_transaction(full_data: Dict[str, str]):
         if len(transaction_buffer) >= settings.ELASTICSEARCH_BULK_SIZE:
             await flush_buffer_to_es()
     except Exception as e:
-        logger.error(f"Ошибка при финализации транзакции: {e}", data=full_data)
+        log_data = json.dumps(full_data, indent=2, default=str)
+        logger.error(f"Ошибка при финализации транзакции: {e}. Данные: {log_data}")
 
 
 async def flush_buffer_to_es():

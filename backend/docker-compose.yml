@@ -1,7 +1,4 @@
 services:
-  # ===============================
-  # 🦓 Zookeeper
-  # ===============================
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.0
     container_name: zookeeper
@@ -11,9 +8,6 @@ services:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
 
-  # ===============================
-  # 🦜 Kafka
-  # ===============================
   kafka:
     image: confluentinc/cp-kafka:7.5.0
     container_name: kafka
@@ -37,9 +31,6 @@ services:
       timeout: 5s
       retries: 15
 
-  # ===============================
-  # 🐘 PostgreSQL (для Rules Engine)
-  # ===============================
   postgres:
     image: postgres:15-alpine
     container_name: postgres
@@ -60,9 +51,6 @@ services:
       timeout: 5s
       retries: 10
 
-  # ===============================
-  # 🐘 PostgreSQL (для Saving_DB_Service)
-  # ===============================
   postgres_savingdb:
     image: postgres:15-alpine
     container_name: postgres_savingdb
@@ -83,9 +71,6 @@ services:
       timeout: 5s
       retries: 10
 
-  # ===============================
-  # 🚀 Rules Engine Service
-  # ===============================
   rules-engine-service:
     build:
       context: ./rules_engine_service
@@ -111,9 +96,6 @@ services:
       timeout: 5s
       retries: 10
 
-  # ===============================
-  # 🧱 Saving DB Service
-  # ===============================
   saving-db-service:
     build:
       context: ./saving_db_service
@@ -140,9 +122,6 @@ services:
       timeout: 5s
       retries: 10
 
-  # ===============================
-  # 🌐 Ingestion Service
-  # ===============================
   ingestion-service:
     build:
       context: ./ingestion_service
@@ -161,9 +140,6 @@ services:
       timeout: 5s
       retries: 10
 
-  # ===============================
-  # 🧱 Generator Service
-  # ===============================
   generator-service:
     build:
       context: ./jsongeneratorservice
@@ -177,9 +153,6 @@ services:
         condition: service_started
     restart: unless-stopped
 
-  # ===============================
-  # 🤖 Fraud Detection Service
-  # ===============================
   fraud-detection-service:
     build:
       context: ./ml_service
@@ -199,9 +172,6 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  # ===============================
-  # 🧩 Denormalize Service
-  # ===============================
   denormalize-service:
     build:
       context: ./Denormalize_Service
@@ -228,9 +198,6 @@ services:
       timeout: 5s
       retries: 10
 
-  # ===============================
-  # 🔍 Elasticsearch
-  # ===============================
   elasticsearch:
     image: elasticsearch:9.2.0
     container_name: elasticsearch
@@ -250,9 +217,6 @@ services:
       timeout: 10s
       retries: 15
 
-  # ===============================
-  # 🧠 Redis
-  # ===============================
   redis:
     image: redis:alpine
     container_name: redis
