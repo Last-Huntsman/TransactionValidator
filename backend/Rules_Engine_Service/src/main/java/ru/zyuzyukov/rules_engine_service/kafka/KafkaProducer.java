@@ -1,5 +1,7 @@
 package ru.zyuzyukov.rules_engine_service.kafka;
 
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +18,8 @@ public class KafkaProducer {
     private String topicName;
 
     private final KafkaTemplate<String, String> kafkaTemplate;
+    @Timed(value = "kafka.producer.send.time", description = "Time spent sending Kafka messages")
+    @Counted(value = "kafka.producer.send.count", description = "Number of Kafka messages sent")
 
     public HttpStatus send(String message) throws Exception {
         try {

@@ -1,5 +1,7 @@
 package ru.zyuzyukov.jsongeneratorservice.sender;
 
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
@@ -18,6 +20,8 @@ public class TransactionSender {
 
     private final String TARGET_URL = "http://ingestion-service:8080/api/ingestion-service";
 
+    @Timed(value = "transaction.sender.time", description = "Time spent sending transactions")
+    @Counted(value = "transaction.sender.count", description = "Number of transactions sent")
     public void send(TransactionDto transaction) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

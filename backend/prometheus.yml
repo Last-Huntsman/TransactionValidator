@@ -8,3 +8,39 @@ scrape_configs:
       - targets: ['fraud-detection-service:8082']
     metrics_path: '/metrics'
     scrape_interval: 10s
+
+  # ===============================
+  # 🧱 Saving DB Service
+  # ===============================
+  - job_name: 'saving-db-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['saving-db-service:8084']
+
+  # ===============================
+  # ⚙️ Rules Engine Service
+  # ===============================
+  - job_name: 'rules-engine-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['rules-engine-service:8083']
+
+  # ===============================
+  # 🌐 Ingestion Service
+  # ===============================
+  - job_name: 'ingestion-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['ingestion-service:8080']
+
+  # ===============================
+  # 🧱 Generator Service
+  # ===============================
+  - job_name: 'generator-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['generator-service:8081']
