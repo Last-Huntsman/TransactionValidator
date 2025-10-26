@@ -31,18 +31,18 @@ public class TransactionService {
                 case TRANSACTION -> createTransaction(parserService.parseTransaction(data));
                 case RULES_ENGINE -> handleRulesEngine(parserService.parseRulesEngine(data));
                 case ML_SERVICE -> handleMLService(parserService.parseMLService(data));
-                default -> log.warn("Неизвестный тип сообщения, пропускаем: {}", data);
+                default -> log.warn("Unknown message type, skipping: {}", data);
             }
 
         } catch (Exception e) {
-            log.error("Ошибка при обработке JSON: {}", e.getMessage(), e);
+            log.error("Error processing JSON: {}", data, e);
         }
     }
 
     @Transactional
     public void createTransaction(TransactionDto dto) {
         if (transactionRepository.existsById(dto.getTransactionId())) {
-            log.info("Транзакция {} уже существует, пропускаем create", dto.getTransactionId());
+            log.info("Transaction {} already exists, skipping creation", dto.getTransactionId());
             return;
         }
 
@@ -69,37 +69,46 @@ public class TransactionService {
                 .build();
 
         transactionRepository.save(transaction);
-        log.info("Создана транзакция {}", transaction.getTransactionId());
+        log.info("Created transaction {}", transaction.getTransactionId());
+        log.debug("Transaction details: {}", transaction);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void handleRulesEngine(ResponseDto dto) {
         Optional<Transaction> opt = transactionRepository.findById(dto.getId());
         if (opt.isEmpty()) {
-            log.warn("Транзакция {} не найдена для RulesEngine", dto.getId());
+            log.warn("Transaction {} not found for RulesEngine", dto.getId());
             return;
         }
 
         Transaction transaction = opt.get();
         transaction.setRulesEngineDetail(dto.getDescription());
 
-        // Идемпотентное обновление isFraud
         Boolean currentIsFraud = transaction.getIsFraud();
         boolean updatedIsFraud = (currentIsFraud == null ? true : currentIsFraud) && dto.getSuccess();
         transaction.setIsFraud(updatedIsFraud);
 
         transactionRepository.save(transaction);
-        log.info("RulesEngine обновил транзакцию {}", transaction.getTransactionId());
+        log.info("RulesEngine updated transaction {}", transaction.getTransactionId());
+        log.debug("RulesEngine payload: {}", dto);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void handleMLService(MLServiceResultDto dto) {
         Optional<Transaction> opt = transactionRepository.findById(UUID.fromString(dto.getTransactionId()));
         if (opt.isEmpty()) {
-            log.warn("Транзакция {} не найдена для MLService", dto.getTransactionId());
+            log.warn("Transaction {} not found for MLService", dto.getTransactionId());
             return;
         }
 
+        Transaction transaction = getTransaction(dto, opt);
+
+        transactionRepository.save(transaction);
+        log.info("MLService updated transaction {}", transaction.getTransactionId());
+        log.debug("MLService payload: {}", dto);
+    }
+
+    private static Transaction getTransaction(MLServiceResultDto dto, Optional<Transaction> opt) {
         Transaction transaction = opt.get();
 
         String mlDetails = String.format(
@@ -108,12 +117,9 @@ public class TransactionService {
         );
         transaction.setMlServiceDetail(mlDetails);
 
-        // Идемпотентное обновление isFraud
         Boolean currentIsFraud = transaction.getIsFraud();
         boolean updatedIsFraud = (currentIsFraud == null ? true : currentIsFraud) && dto.isPredictedFraud();
         transaction.setIsFraud(updatedIsFraud);
-
-        transactionRepository.save(transaction);
-        log.info("MLService обновил транзакцию {}", transaction.getTransactionId());
+        return transaction;
     }
 }

@@ -7,29 +7,28 @@ import org.springframework.http.HttpStatus;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
-
 @Component
 @Slf4j
 @RequiredArgsConstructor
 public class KafkaProducer {
+
     @Value("${spring.kafka.producer.topic-name}")
     private String topicName;
+
     private final KafkaTemplate<String, String> kafkaTemplate;
 
     public HttpStatus send(String message) throws Exception {
         try {
-            log.info("------------------------");
-            log.info("Rules producer send message: {}", message);
-            kafkaTemplate.send(topicName, message).get();
-            log.info("------------------------");
-            log.info("------------------------");
-            log.info("");
+            log.info("Sending message to Kafka topic '{}'", topicName);  // INFO — факт отправки
+            log.debug("Message content: {}", message);                  // DEBUG — полный JSON
 
+            kafkaTemplate.send(topicName, message).get();               // синхронная отправка
+
+            log.info("Message successfully sent to Kafka topic '{}'", topicName); // INFO
             return HttpStatus.ACCEPTED;
         } catch (Exception e) {
-            throw new Exception("Не удалось отправить сообщение в Kafka" + e.getMessage());
+            log.error("Failed to send message to Kafka: {}", e.getMessage(), e);  // ERROR
+            throw new Exception("Не удалось отправить сообщение в Kafka: " + e.getMessage(), e);
         }
-
     }
 }
-

@@ -21,6 +21,7 @@ public class ParserService {
         try {
             return objectMapper.readValue(json, TransactionDto.class);
         } catch (JsonProcessingException e) {
+            log.error("Bad Transaction JSON: {}", json, e);
             throw new IllegalArgumentException("Bad Transaction JSON", e);
         }
     }
@@ -29,6 +30,7 @@ public class ParserService {
         try {
             return objectMapper.readValue(json, ResponseDto.class);
         } catch (JsonProcessingException e) {
+            log.error("Bad RulesEngine JSON: {}", json, e);
             throw new IllegalArgumentException("Bad RulesEngine JSON", e);
         }
     }
@@ -37,6 +39,7 @@ public class ParserService {
         try {
             return objectMapper.readValue(json, MLServiceResultDto.class);
         } catch (JsonProcessingException e) {
+            log.error("Bad MLService JSON: {}", json, e);
             throw new IllegalArgumentException("Bad MLService JSON", e);
         }
     }
@@ -47,27 +50,23 @@ public class ParserService {
     public MessageType detectMessageType(String json) {
         try {
             JsonNode root = objectMapper.readTree(json);
-            log.info("---------------------------------------------");
-            log.info("Обрабатываем : {}", root.toString());
+            log.debug("Raw message JSON: {}", root.toString());
+
             if (root.has("nameService") && !root.get("nameService").isNull()) {
-                log.info("тип RULES ENGINE");
+                log.info("Detected message type: RULES_ENGINE");
                 return MessageType.RULES_ENGINE;
             } else if (root.has("source") && "ml_service".equals(root.get("source").asText())) {
-                log.info("тип ML SERVICE");
+                log.info("Detected message type: ML_SERVICE");
                 return MessageType.ML_SERVICE;
             } else {
-                log.info("тип TRANSACTION");
+                log.info("Detected message type: TRANSACTION");
                 return MessageType.TRANSACTION;
             }
 
-
         } catch (Exception e) {
+            log.error("Failed to detect message type: {}", json, e);
             return MessageType.UNKNOWN;
         }
-        finally {
-            log.info("---------------------------------------------");
-        }
-
     }
 
     public enum MessageType {
