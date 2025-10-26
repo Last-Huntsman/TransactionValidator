@@ -2,6 +2,8 @@ package ru.zyuzyukov.rules_engine_service.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.expression.Expression;
@@ -63,6 +65,8 @@ public class RulesEngineService {
     /**
      * Основной метод — проверяет транзакцию по всем активным правилам и отсылает результат
      */
+    @Timed(value = "rules.evaluate.time", description = "Время выполнения evaluate")
+    @Counted(value = "rules.evaluate.count", description = "Количество вызовов evaluate")
     public void evaluate(String json) {
         TransactionDto transaction = parseTransactionDto(json);
         List<Rule> rules = ruleRepository.findByActiveTrue();

@@ -1,5 +1,8 @@
 package ru.zyuzyukov.saving_db_service.service;
 
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
+import io.micrometer.observation.annotation.Observed;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,6 +26,8 @@ public class TransactionService {
     private final ParserService parserService;
 
     @Transactional
+    @Timed(value = "transaction.process.time", description = "Time to process transaction message")
+    @Counted(value = "transaction.process.total", description = "Total processed transaction messages")
     public void process(String data) {
         try {
             ParserService.MessageType type = parserService.detectMessageType(data);
@@ -40,6 +45,8 @@ public class TransactionService {
     }
 
     @Transactional
+    @Timed(value = "transaction.create.time", description = "Time to save new transaction")
+    @Counted(value = "transaction.create.total", description = "Number of transactions created")
     public void createTransaction(TransactionDto dto) {
         if (transactionRepository.existsById(dto.getTransactionId())) {
             log.info("Transaction {} already exists, skipping creation", dto.getTransactionId());
@@ -74,6 +81,7 @@ public class TransactionService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Counted(value = "rules.engine.updates.total", description = "Number of updates from Rules Engine")
     public void handleRulesEngine(ResponseDto dto) {
         Optional<Transaction> opt = transactionRepository.findById(dto.getId());
         if (opt.isEmpty()) {
@@ -94,6 +102,7 @@ public class TransactionService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Counted(value = "ml.service.updates.total", description = "Number of updates from ML Service")
     public void handleMLService(MLServiceResultDto dto) {
         Optional<Transaction> opt = transactionRepository.findById(UUID.fromString(dto.getTransactionId()));
         if (opt.isEmpty()) {
@@ -102,7 +111,6 @@ public class TransactionService {
         }
 
         Transaction transaction = getTransaction(dto, opt);
-
         transactionRepository.save(transaction);
         log.info("MLService updated transaction {}", transaction.getTransactionId());
         log.debug("MLService payload: {}", dto);

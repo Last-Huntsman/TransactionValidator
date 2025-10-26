@@ -8,3 +8,27 @@ scrape_configs:
       - targets: ['fraud-detection-service:8082']
     metrics_path: '/metrics'
     scrape_interval: 10s
+
+  - job_name: 'saving-db-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['saving-db-service:8084']
+
+  - job_name: 'rules-engine-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['rules-engine-service:8083']
+
+  - job_name: 'ingestion-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['ingestion-service:8080']
+
+  - job_name: 'generator-service'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['generator-service:8081']

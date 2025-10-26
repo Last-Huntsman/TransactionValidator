@@ -59,7 +59,7 @@ services:
     networks:
       - services-net
     ports:
-      - "5433:5432"  # отдельный порт
+      - "5433:5432"
     environment:
       POSTGRES_DB: Transaction
       POSTGRES_USER: postgres
@@ -116,12 +116,14 @@ services:
       SPRING_DATASOURCE_PASSWORD: 1234
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "nc", "-z", "localhost", "8084" ]
+      test: [ "CMD-SHELL", "curl -f http://localhost:8084/actuator/health || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 10
+
 
   ingestion-service:
     build:
@@ -199,6 +201,20 @@ services:
       timeout: 5s
       retries: 10
 
+  reporting-service:
+    build:
+      context: ./Reporting_Service
+    container_name: reporting-service
+    ports:
+      - "8001:8001"
+    env_file:
+      - ./Reporting_Service/.env
+    networks:
+      - services-net
+    depends_on:
+      - elasticsearch
+      - redis
+
   elasticsearch:
     image: elasticsearch:9.2.0
     container_name: elasticsearch
@@ -247,7 +263,7 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
     depends_on:
       - fraud-detection-service
-  
+
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
@@ -257,17 +273,16 @@ services:
       - services-net
     depends_on:
       - prometheus
+    volumes:
+      - grafana_data:/var/lib/grafana
 
-
-# ===============================
-# 🧱 Volumes и сеть
-# ===============================
 volumes:
   postgres_data:
   postgres_savingdb_data:
   prometheus_data:
   es_data:
   redis_data:
+  grafana_data:
 
 networks:
   services-net:

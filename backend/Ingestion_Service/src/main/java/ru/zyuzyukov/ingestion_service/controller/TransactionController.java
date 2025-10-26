@@ -12,15 +12,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.zyuzyukov.ingestion_service.dto.TransactionDto;
 import ru.zyuzyukov.ingestion_service.service.TransactionService;
+import io.micrometer.core.annotation.Timed;
 
 @RestController
 @RequestMapping("/api/ingestion-service")
 @RequiredArgsConstructor
-@Slf4j  // добавляем аннотацию для логирования
+@Slf4j
 public class TransactionController {
 
     private final TransactionService service;
 
+    @Timed(value = "transaction.controller.receive.time", description = "Time spent receiving transactions")
     @PostMapping
     public ResponseEntity<String> receiveTransaction(@Valid @RequestBody TransactionDto transactionDto) {
         log.info("Received new transaction with id: {}", transactionDto.getTransactionId());

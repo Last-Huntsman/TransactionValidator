@@ -16,7 +16,7 @@ public class TransactionScheduler {
     private final TransactionSender sender;
 
     // Каждые 5 секунд
-    @Scheduled(fixedRate = 5000)
+    @Scheduled(fixedRate = 100)
     public void sendTransaction() {
         TransactionDto tx = generator.generateTransaction();
         sender.send(tx);
