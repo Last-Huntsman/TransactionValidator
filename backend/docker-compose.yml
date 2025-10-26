@@ -215,6 +215,20 @@ services:
       - elasticsearch
       - redis
 
+  bff-service:
+    build:
+      context: ./ApiGateaway
+    container_name: bff-service
+    env_file:
+      - ./ApiGateaway/.env
+    ports:
+      - "8086:8086"
+    networks:
+      - services-net
+    depends_on:
+      - reporting-service
+      - elasticsearch
+
   elasticsearch:
     image: elasticsearch:9.2.0
     container_name: elasticsearch

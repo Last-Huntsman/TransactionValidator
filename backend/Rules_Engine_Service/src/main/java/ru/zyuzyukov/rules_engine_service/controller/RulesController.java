@@ -5,11 +5,16 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.zyuzyukov.rules_engine_service.dto.RuleDto;
 import ru.zyuzyukov.rules_engine_service.model.Rule;
 import ru.zyuzyukov.rules_engine_service.repository.RuleRepository;
+
+import ru.zyuzyukov.rules_engine_service.dto.ResponseDto;
+import ru.zyuzyukov.rules_engine_service.dto.TransactionDto;
+import ru.zyuzyukov.rules_engine_service.service.RulesEngineService;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,10 +22,12 @@ import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/api/rules-engine-service")
+@Slf4j
 public class RulesController {
 
     private final RuleRepository repository;
     private final MeterRegistry registry;
+    private final RulesEngineService rulesEngineService;
 
     // Метрики для REST API
     private final Counter getAllCounter;
@@ -35,9 +42,13 @@ public class RulesController {
     private final Timer updateTimer;
     private final Timer deleteTimer;
 
-    public RulesController(RuleRepository repository, MeterRegistry registry) {
+    private final Counter evaluateTransactionCounter;
+    private final Timer evaluateTransactionTimer;
+
+    public RulesController(RuleRepository repository, MeterRegistry registry, RulesEngineService rulesEngineService) {
         this.repository = repository;
         this.registry = registry;
+        this.rulesEngineService = rulesEngineService;
 
         // Инициализация счетчиков
         this.getAllCounter = Counter.builder("rules.getAll.count")
@@ -79,6 +90,14 @@ public class RulesController {
 
         this.deleteTimer = Timer.builder("rules.delete.time")
                 .description("Время вызова delete")
+                .register(registry);
+
+        this.evaluateTransactionCounter = Counter.builder("rules.evaluateTransaction.count")
+                .description("Количество вызовов evaluateTransaction через REST")
+                .register(registry);
+        
+        this.evaluateTransactionTimer = Timer.builder("rules.evaluateTransaction.time")
+                .description("Время выполнения evaluateTransaction через REST")
                 .register(registry);
     }
 
@@ -148,6 +167,19 @@ public class RulesController {
             }
             deleteCounter.increment();
             return result;
+        });
+    }
+
+    @PostMapping("/evaluate")
+    public ResponseEntity<ResponseDto> evaluateTransaction(@Valid @RequestBody TransactionDto transactionDto) {
+        return evaluateTransactionTimer.record(() -> {
+            log.info("Received transaction for evaluation via REST with id: {}", transactionDto.getTransactionId());
+            
+            ResponseDto response = rulesEngineService.evaluateTransaction(transactionDto);
+            
+            evaluateTransactionCounter.increment();
+            log.info("Transaction {} evaluated via REST successfully", transactionDto.getTransactionId());
+            return ResponseEntity.ok(response);
         });
     }
 }

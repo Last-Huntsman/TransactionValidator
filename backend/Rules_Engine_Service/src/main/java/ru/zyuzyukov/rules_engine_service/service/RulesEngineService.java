@@ -51,6 +51,36 @@ public class RulesEngineService {
                 .register(registry);
     }
 
+    public ResponseDto evaluateTransaction(TransactionDto transaction) {
+        List<Rule> rules = ruleRepository.findByActiveTrue();
+        List<String> triggeredRules = new ArrayList<>();
+        log.info("Evaluating transaction {} against {} active rules.", transaction.getTransactionId(), rules.size());
+
+        for (Rule rule : rules) {
+            try {
+                StandardEvaluationContext context = new StandardEvaluationContext(transaction);
+                Expression exp = parser.parseExpression(rule.getExpression());
+                Boolean result = exp.getValue(context, Boolean.class);
+                log.debug("Rule [{}] evaluated to {}", rule.getName(), result);
+                if (Boolean.TRUE.equals(result)) {
+                    triggeredRules.add(rule.getName() + ": " + rule.getExpression());
+                }
+            } catch (Exception e) {
+                log.error("Failed to evaluate rule [{}]: {}", rule.getName(), e.getMessage(), e);
+            }
+        }
+
+        ResponseDto response = new ResponseDto();
+        response.setId(transaction.getTransactionId());
+        response.setNameService("Rules_Engine");
+        response.setSuccess(triggeredRules.isEmpty());
+        response.setDescription(triggeredRules.isEmpty()
+                ? "All rules passed"
+                : triggeredRules.stream().collect(Collectors.joining("\n")));
+        
+        return response;
+    }
+
     private TransactionDto parseTransactionDto(String json) {
         try {
             return objectMapper.readValue(json, TransactionDto.class);
