@@ -247,6 +247,16 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
     depends_on:
       - fraud-detection-service
+  
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    networks:
+      - services-net
+    depends_on:
+      - prometheus
 
 
 # ===============================
