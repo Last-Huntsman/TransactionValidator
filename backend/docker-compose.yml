@@ -1,4 +1,22 @@
 services:
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: fraud-detection-frontend
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_BASE_URL=http://bff-service:8000
+      - VITE_GRAFANA_URL=http://grafana:3000
+    networks:
+      - services-net
+    depends_on:
+      - bff-service
+      - grafana
+    restart: unless-stopped
+  
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.0
     container_name: zookeeper
@@ -227,7 +245,10 @@ services:
       - services-net
     depends_on:
       - reporting-service
-      - elasticsearch
+      - denormalize-service
+      - fraud-detection-service
+      - rules-engine-service
+
 
   elasticsearch:
     image: elasticsearch:9.2.0
@@ -281,6 +302,19 @@ services:
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_SECURITY_COOKIE_SAMESITE=none
+      - GF_SECURITY_COOKIE_SECURE=false
+      
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      
+      - GF_SERVER_DOMAIN=localhost
+      - GF_SERVER_ROOT_URL=http://localhost:3000
     ports:
       - "3000:3000"
     networks:

@@ -1,5 +1,6 @@
 from typing import Annotated
 from fastapi import Depends, FastAPI, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.services.reporting import ReportingServiceClient
 from app.dashboard.dashboard import DashboardUseCase
@@ -12,6 +13,14 @@ from app.models.models import Transaction, TransactionPrediction, ResponseMessag
 
 
 app = FastAPI(title="BFF Service")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/dashboard")
 async def get_dashboard(
